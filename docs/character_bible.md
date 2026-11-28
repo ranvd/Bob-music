@@ -4,6 +4,7 @@
 
 ## 1. Identity
 - **Stage Name:** `Ame` (Virtual Vocalist of **AmeIro**)
+- **Birthday & Zodiac:** `June 22, 2005` (`Cancer ♋` — June rainy season solstice)
 - **Channel Role:** Recurring anime female virtual vocalist for Covers & Original Vocal Songs
 - **Vibe & Personality:** Warm, nostalgic, slightly dreamy late-night storyteller matching AmeIro's rain-and-amber aesthetic
 
