@@ -9,8 +9,8 @@ from pathlib import Path
 from pipeline.browser.chrome import ChromeLaunchOptions, launch_chrome
 from pipeline.config import JobManifest
 
-FLOW_VIDEO_URL = "https://labs.google/fx/tools/flow"
-FLOW_MUSIC_URL = "https://labs.google/fx/tools/music-fx"
+FLOW_VIDEO_URL = "https://flow.google.com/"
+FLOW_MUSIC_URL = "https://www.flowmusic.app/"
 
 VIDEO_EXTENSIONS = {".mp4", ".mov", ".webm", ".mkv"}
 AUDIO_EXTENSIONS = {".wav", ".flac", ".mp3", ".m4a", ".aac"}

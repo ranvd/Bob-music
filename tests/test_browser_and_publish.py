@@ -38,6 +38,7 @@ class TestAccountsAndBrowser(unittest.TestCase):
             )
             self.assertTrue(profile_dir.exists())
             self.assertIn(f"--user-data-dir={profile_dir.resolve()}", cmd)
+            self.assertIn("--password-store=basic", cmd)
             self.assertIn("--remote-debugging-port=9222", cmd)
             self.assertEqual(cmd[-1], "https://labs.google/fx/tools/flow")
 
