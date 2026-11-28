@@ -2,11 +2,11 @@
 # Copy to config/channel.yaml and customize for your channel.
 
 channel:
-  name: "TBD_CHANNEL_NAME"
-  handle: "@tbd_handle"
+  name: "AmeIro"
+  handle: "@AmeIro" # Fallback if taken: @AmeIroMusic
   default_language: "en"
   target_market: "global"
-  youtube_url: "https://www.youtube.com/@tbd_handle"
+  youtube_url: "https://www.youtube.com/@AmeIro"
 
 # Maps product_line keys (used in job.yaml) to YouTube Playlist IDs (PL...)
 # so uploaded videos are automatically assigned to the right playlist.

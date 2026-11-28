@@ -2,10 +2,10 @@
 
 > **Usage Rule:** This recurring anime female virtual character appears **only** in **Covers** and **Original Vocal Songs**. Do not force her into Anime Song Remixes (use that anime's world/character) or long-form Pure Music / Pomodoro videos (use hand-drawn anime scenery or fresh mood-matched characters).
 
-## 1. Identity (TBD — Fill Before First Vocal Release)
-- **Stage Name:** `TBD`
-- **Channel Role:** Recurring anime female virtual vocalist
-- **Vibe & Personality:** Warm, nostalgic, slightly dreamy late-night storyteller
+## 1. Identity
+- **Stage Name:** `Ame` (Virtual Vocalist of **AmeIro**)
+- **Channel Role:** Recurring anime female virtual vocalist for Covers & Original Vocal Songs
+- **Vibe & Personality:** Warm, nostalgic, slightly dreamy late-night storyteller matching AmeIro's rain-and-amber aesthetic
 
 ## 2. Visual Design Specification
 - **Art Style:** Hand-drawn anime illustration, soft cel shading, painterly warm highlights, subtle film grain, Makoto Shinkai / Ghibli-inspired cozy lighting

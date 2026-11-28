@@ -76,6 +76,7 @@ chmod 600 config/accounts.yaml
 > **Security Note:** `config/accounts.yaml`, OAuth tokens, and browser profiles are strictly excluded via `.gitignore`. Never commit real passwords, cookies, or API secrets to Git.
 
 ## Documentation
+- [AmeIro Brand Kit & Account Setup Guide](docs/brand_kit.md)
 - [System Architecture & Storage Layout](docs/architecture.md)
 - [Google Drive Layout & `rclone` Mount Guide](docs/storage_and_rclone.md)
 - [Content Strategy & Product Lines](docs/content_strategy.md)
