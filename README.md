@@ -71,5 +71,6 @@ chmod 600 config/accounts.yaml
 
 ## Documentation
 - [System Architecture & Storage Layout](docs/architecture.md)
+- [Google Drive Layout & `rclone` Mount Guide](docs/storage_and_rclone.md)
 - [Content Strategy & Product Lines](docs/content_strategy.md)
 - [Virtual Singer Character Bible](docs/character_bible.md)
