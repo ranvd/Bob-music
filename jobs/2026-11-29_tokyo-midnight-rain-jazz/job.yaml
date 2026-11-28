@@ -1,0 +1,60 @@
+# First Live E2E Test Release — AmeIro (@AmeIroMusic)
+job_id: "2026-11-29_tokyo-midnight-rain-jazz"
+product_line: "pure_music"
+status: "published"
+
+assets:
+  intro_video: "raw/intro.mp4"
+  loop_video: "raw/loop.mp4"
+  thumbnail: "raw/thumbnail.png"
+  audio_tracks:
+    - file: "raw/track_01.wav"
+      title: "Midnight Rain at Kissa AmeIro"
+  pomodoro:
+    enabled: false
+
+shorts:
+  enabled: true
+  source_track_index: 0
+  start_seconds: 10
+  duration_seconds: 25
+  hook_text: "Rainy midnight jazz in Tokyo"
+
+metadata:
+  youtube:
+    title: "Midnight Rain in Tokyo — Cozy Hand-Drawn Anime Jazz for Study & Late-Night Relaxation"
+    playlist: "pure_music"
+    description: |
+      Step inside a quiet, rain-soaked Tokyo jazz cafe at midnight.
+      Warm Rhodes piano, soft brushed drums, and gentle rain outside the window — crafted for late-night studying, reading, or unwinding.
+
+      Tracklist:
+      {{AUTO_TRACKLIST}}
+
+      Subscribe to AmeIro for more cozy anime jazz, lo-fi mixes, and Pomodoro study sessions.
+
+      #cozyjazz #animelofi #tokyorain #jazzlofi #studymusic #ameiro
+    tags:
+      - "cozy jazz"
+      - "anime jazz"
+      - "tokyo rain jazz"
+      - "lofi jazz"
+      - "study music"
+      - "relaxing anime music"
+      - "midnight jazz cafe"
+  x_post:
+    text: "Rain tapping on a midnight Tokyo cafe window, steaming coffee, and warm cozy jazz to help you unwind. Listen to the full session on YouTube:"
+    hashtags: ["#CozyJazz", "#AnimeLoFi", "#TokyoNight", "#StudyBeats"]
+  instagram:
+    caption: |
+      Midnight rain in Tokyo & warm jazz chords for your late-night study session.
+      Full video is live on YouTube (link in bio).
+
+      #cozyjazz #animelofi #tokyovibes #chillbeats
+
+publish_results:
+  youtube_long_url: "https://youtu.be/3lVk0UsvcIk"
+  youtube_short_url: ""
+  x_post_url: "https://x.com/AmeIroMusic"
+  instagram_url: ""
+  gdrive_archive_path: ""
