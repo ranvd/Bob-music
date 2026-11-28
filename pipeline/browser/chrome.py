@@ -54,6 +54,11 @@ def build_chrome_command(options: ChromeLaunchOptions) -> list[str]:
 
 
 def launch_chrome(options: ChromeLaunchOptions) -> subprocess.Popen[bytes]:
-    """Launch Chrome/Chromium with a persistent profile in the background."""
+    """Launch Chrome/Chromium with a persistent profile detached in the background."""
     cmd = build_chrome_command(options)
-    return subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return subprocess.Popen(
+        cmd,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
