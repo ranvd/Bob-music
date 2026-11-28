@@ -1,0 +1,55 @@
+# Extensible video rendering profiles for Raspberry Pi 5 (ffmpeg).
+# Copy to config/video_profiles.yaml and add new video types as needed.
+
+defaults:
+  video_codec: "libx264"
+  pixel_format: "yuv420p"
+  audio_codec: "aac"
+  audio_bitrate: "192k"
+  audio_sample_rate: 48000
+  ffmpeg_preset: "veryfast"
+
+profiles:
+  pure_music:
+    renderer: "long_form"
+    width: 1920
+    height: 1080
+    fps: 30
+    crossfade_seconds: 3.0
+
+  anime_remix:
+    renderer: "long_form"
+    width: 1920
+    height: 1080
+    fps: 30
+    crossfade_seconds: 2.0
+
+  vocal_cover:
+    renderer: "long_form"
+    width: 1920
+    height: 1080
+    fps: 30
+    crossfade_seconds: 0.0
+
+  pomodoro:
+    renderer: "pomodoro"
+    width: 1920
+    height: 1080
+    fps: 30
+    crossfade_seconds: 3.0
+    presets:
+      classic_25_5:
+        focus_minutes: 25
+        break_minutes: 5
+        cycles: 2
+      deep_50_10:
+        focus_minutes: 50
+        break_minutes: 10
+        cycles: 1
+
+  shorts:
+    renderer: "shorts"
+    width: 1080
+    height: 1920
+    fps: 30
+    max_duration_seconds: 45

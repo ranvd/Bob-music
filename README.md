@@ -24,17 +24,21 @@ Bob/
 │   ├── content_strategy.md     # 4 playlists, visual casting rules, copyright & funnel strategy
 │   └── character_bible.md      # Virtual anime female singer profile (Covers & Originals)
 ├── config/
-│   ├── channel.example.yaml    # Non-secret channel, playlist, render & rclone path settings
-│   └── accounts.example.yaml   # Credential template -> copy to accounts.yaml (git-ignored)
-├── prompts/                    # Reusable English prompts for Flow & Flow Music
+│   ├── channel.example.yaml        # Channel identity, YouTube playlist IDs, engagement rules
+│   ├── storage.example.yaml        # Local scratch dir & rclone Google Drive paths
+│   ├── video_profiles.example.yaml # Extensible ffmpeg profiles per video type
+│   └── accounts.example.yaml       # Credential template -> copy to accounts.yaml (git-ignored)
+├── prompts/                        # Reusable English prompts for Flow & Flow Music
 │   ├── pure_music.md
 │   ├── pomodoro.md
 │   ├── anime_remix.md
 │   └── vocal_cover.md
-├── pipeline/                   # Core Python automation modules
-│   ├── render/                 # ffmpeg assembly (long-form, Pomodoro, 9:16 Shorts)
-│   ├── browser/                # Chromium automation helpers for Flow / Flow Music
-│   └── publish/                # YouTube, X, and Instagram cross-posting
+├── pipeline/                       # Core Python automation modules
+│   ├── storage/                    # Local scratch + rclone Google Drive archival
+│   ├── render/                     # Plugin-based ffmpeg renderers (long-form, Pomodoro, Shorts)
+│   ├── browser/                    # Chromium automation helpers for Flow / Flow Music
+│   ├── publish/                    # YouTube, X, and Instagram cross-posting
+│   └── engage/                     # Community comment monitoring & replies (YouTube / X / IG)
 ├── jobs/                       # Git-tracked per-video manifests (job.yaml)
 │   └── _template/job.yaml
 └── workspace_media/            # Local scratch space (git-ignored, cleaned after archive)
@@ -61,9 +65,11 @@ rclone config
 rclone lsd gdrive:
 ```
 
-### 4. Configure Channel & Credentials (Secure)
+### 4. Configure Channel, Storage, Profiles & Credentials (Secure)
 ```bash
 cp config/channel.example.yaml config/channel.yaml
+cp config/storage.example.yaml config/storage.yaml
+cp config/video_profiles.example.yaml config/video_profiles.yaml
 cp config/accounts.example.yaml config/accounts.yaml
 chmod 600 config/accounts.yaml
 ```

@@ -1,0 +1,18 @@
+# Storage & Google Drive (rclone) configuration.
+# Copy to config/storage.yaml and customize for your environment.
+
+local:
+  scratch_dir: "workspace_media"
+  mount_point: "/mnt/bob_gdrive"
+  cleanup_local_after_archive: true
+
+rclone:
+  remote_name: "gdrive"
+  gdrive_root: "Bob_Media"
+  paths:
+    library_music: "Bob_Media/library/music"
+    library_visuals: "Bob_Media/library/visuals"
+    library_sfx: "Bob_Media/library/sfx"
+    inbox: "Bob_Media/inbox"
+    archive: "Bob_Media/archive"
+  transfers: 4

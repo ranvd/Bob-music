@@ -32,7 +32,22 @@ Every video production run is driven by a single Git-tracked manifest file: `job
   - Copy reusable music & visuals into gdrive:/Bob_Media/library/
   - Move finished job package to gdrive:/Bob_Media/archive/<job_id>/
   - Purge local workspace_media/<job_id>/ to keep Pi 5 storage free
+        │
+        ▼
+[6. Community Engagement (pipeline/engage — Extensible)]
+  - Monitor new viewer comments on YouTube, X, and Instagram
+  - Draft warm English replies directly via the agent (zero LLM API cost)
+  - Post replies automatically or after optional human approval
 ```
+
+## 1.1 Modular Extension Boundaries
+
+- **`config/` Separation of Concerns:**
+  - `channel.yaml`: Channel branding, playlist IDs, and community engagement rules.
+  - `storage.yaml`: `rclone` remote, Google Drive paths, and local scratch cleanup policy.
+  - `video_profiles.yaml`: Reusable rendering profiles per video type.
+  - `accounts.yaml`: Credentials and Chromium profile paths (git-ignored).
+- **Plugin-Based Renderers (`pipeline/render/`):** Each video type registers a renderer under `RENDERER_REGISTRY` (e.g., `long_form`, `pomodoro`, `shorts`). Adding new formats (such as lyric videos, live-radio loops, or compilations) requires only adding a new renderer class and profile entry.
 
 ---
 
