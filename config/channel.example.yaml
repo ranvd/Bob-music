@@ -1,0 +1,53 @@
+# Non-secret channel & pipeline configuration
+# Copy to config/channel.yaml and customize for your channel.
+
+channel:
+  name: "TBD_CHANNEL_NAME"
+  handle: "@tbd_handle"
+  default_language: "en"
+  target_market: "global"
+  youtube_url: "https://www.youtube.com/@tbd_handle"
+
+playlists:
+  pure_music: "PL_REPLACE_PURE_MUSIC_ID"
+  pomodoro: "PL_REPLACE_POMODORO_ID"
+  anime_remix: "PL_REPLACE_ANIME_REMIX_ID"
+  vocal_cover: "PL_REPLACE_VOCAL_COVER_ID"
+
+storage:
+  local_scratch_dir: "workspace_media"
+  rclone_remote: "gdrive"
+  gdrive_root: "Bob_Media"
+  gdrive_paths:
+    library_music: "Bob_Media/library/music"
+    library_visuals: "Bob_Media/library/visuals"
+    library_sfx: "Bob_Media/library/sfx"
+    inbox: "Bob_Media/inbox"
+    archive: "Bob_Media/archive"
+  cleanup_local_after_archive: true
+
+render:
+  long_form:
+    width: 1920
+    height: 1080
+    fps: 30
+    video_codec: "libx264"
+    pixel_format: "yuv420p"
+    audio_codec: "aac"
+    audio_bitrate: "192k"
+    audio_sample_rate: 48000
+    crossfade_seconds: 3.0
+  shorts:
+    width: 1080
+    height: 1920
+    fps: 30
+    max_duration_seconds: 45
+  pomodoro_presets:
+    classic_25_5:
+      focus_minutes: 25
+      break_minutes: 5
+      cycles: 2
+    deep_50_10:
+      focus_minutes: 50
+      break_minutes: 10
+      cycles: 1

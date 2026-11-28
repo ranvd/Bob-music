@@ -1,0 +1,53 @@
+# ==============================================================================
+# CHANNEL ACCOUNTS & CREDENTIALS TEMPLATE
+# ==============================================================================
+# 1. Copy this file to: config/accounts.yaml
+# 2. Restrict permissions on Linux / Raspberry Pi: chmod 600 config/accounts.yaml
+# 3. NEVER commit config/accounts.yaml to Git (already excluded in .gitignore).
+# ==============================================================================
+
+google_ultra_accounts:
+  # Google Ultra x5 plan accounts for browser-based Flow / Flow Music / Colab
+  - id: "ultra_1"
+    email: "your_account_1@gmail.com"
+    password: "REPLACE_WITH_PASSWORD_OR_LEAVE_BLANK_IF_USING_PROFILE"
+    chromium_profile_dir: "browser_profiles/ultra_1"
+    use_for: ["flow", "flow_music", "colab"]
+  - id: "ultra_2"
+    email: "your_account_2@gmail.com"
+    password: ""
+    chromium_profile_dir: "browser_profiles/ultra_2"
+    use_for: ["flow", "flow_music"]
+
+youtube:
+  account_email: "channel_owner@gmail.com"
+  password: "REPLACE_WITH_PASSWORD_OR_USE_OAUTH"
+  channel_id: "UC_REPLACE_CHANNEL_ID"
+  # Preferred for automated uploads (YouTube Data API v3)
+  oauth_client_secrets_file: "config/client_secret_youtube.json"
+  oauth_token_file: "config/youtube_token.json"
+
+x_twitter:
+  username: "@your_x_handle"
+  email: "your_x_email@example.com"
+  password: "REPLACE_WITH_PASSWORD"
+  # Optional: X API v2 credentials (free tier supports automated posting)
+  api_key: ""
+  api_secret: ""
+  access_token: ""
+  access_token_secret: ""
+  chromium_profile_dir: "browser_profiles/social_x"
+
+instagram:
+  username: "your_ig_handle"
+  email: "your_ig_email@example.com"
+  password: "REPLACE_WITH_PASSWORD"
+  # Optional: Instagram Graph API (requires Creator/Business account)
+  ig_business_account_id: ""
+  facebook_page_access_token: ""
+  chromium_profile_dir: "browser_profiles/social_ig"
+
+rclone:
+  remote_name: "gdrive"
+  # Leave empty to use default ~/.config/rclone/rclone.conf
+  config_path: ""

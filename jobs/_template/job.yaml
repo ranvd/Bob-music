@@ -1,0 +1,61 @@
+# Job Manifest Template
+# Copy to jobs/YYYY-MM-DD_<slug>/job.yaml for each new release.
+
+job_id: "2026-12-01_tokyo-rain-jazz-01"
+product_line: "pure_music" # pure_music | pomodoro | anime_remix | vocal_cover
+status: "draft"            # draft | generating | rendered | published | archived
+
+assets:
+  intro_video: "raw/intro.mp4"
+  loop_video: "raw/loop.mp4"
+  thumbnail: "raw/thumbnail.png"
+  audio_tracks:
+    - file: "raw/track_01.wav"
+      title: "Midnight Pour-Over"
+    - file: "raw/track_02.wav"
+      title: "Rain on Shibuya Glass"
+  pomodoro:
+    enabled: false
+    preset: "classic_25_5"
+
+shorts:
+  enabled: true
+  source_track_index: 0
+  start_seconds: 15
+  duration_seconds: 35
+  hook_text: "Late-night Tokyo jazz for deep focus"
+
+metadata:
+  youtube:
+    title: "Tokyo Midnight Rain Jazz — Cozy Hand-Drawn Anime Beats for Study & Sleep"
+    playlist: "pure_music"
+    description: |
+      Unwind to cozy late-night jazz inspired by rainy Tokyo streets.
+      Perfect for studying, working, reading, or falling asleep.
+
+      Tracklist:
+      {{AUTO_TRACKLIST}}
+
+      #cozyjazz #lofijazz #animelofi #studybeats #tokyonight
+    tags:
+      - "cozy jazz"
+      - "anime lofi"
+      - "tokyo rain jazz"
+      - "study music"
+      - "relaxing jazz"
+  x_post:
+    text: "Rainy midnight in Tokyo, warm coffee, and cozy jazz to help you unwind. Full mix now live on YouTube:"
+    hashtags: ["#CozyJazz", "#LoFi", "#AnimeAesthetic"]
+  instagram:
+    caption: |
+      Midnight rain in Tokyo & warm jazz chords for your late-night study session.
+      Full 1-hour mix is live on our YouTube channel (link in bio).
+
+      #cozyjazz #animelofi #tokyovibes #studywithme #chillbeats
+
+publish_results:
+  youtube_long_url: ""
+  youtube_short_url: ""
+  x_post_url: ""
+  instagram_url: ""
+  gdrive_archive_path: ""

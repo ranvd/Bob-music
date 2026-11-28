@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Secrets, Credentials & Accounts (NEVER commit real credentials)
+config/accounts.yaml
+config/secrets.env
+config/*.secret.*
+config/client_secret*.json
+config/*token*.json
+config/rclone.conf
+.env
+.env.*
+
+# Browser Profiles & Session Data
+browser_profiles/
+.chromium-profile/
+
+# Large Media & Local Scratch Space (stored in Google Drive via rclone)
+workspace_media/*
+!workspace_media/.gitkeep
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.aac
+
+# Logs & OS files
+logs/
+*.log
+.DS_Store
+Thumbs.db
