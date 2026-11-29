@@ -10,7 +10,7 @@
   - **Covers & Original Vocal Songs:** Feature the channel's recurring **anime female virtual character** & signature voice.
   - **Anime Song Remixes:** Use visuals inspired by **that specific anime's character/world** (not the channel's original mascot).
   - **Pure Music & Pomodoro (Long-form):** Do not require the recurring character; use **hand-drawn anime scenery** (e.g., Tokyo cityscapes, cozy rooms, rainy cafés) or **fresh mood-matched anime characters**.
-- **Reference Channels:** `@jazzify-y8k`, `@ChillBestSong`, `@LoFi_TOKYOCITY`.
+- **Reference Channels:** `@jazzify-y8k`, `@ChillBestSong`, `@LoFi_TOKYOCITY`, `@themuunlofi`, `@Sanctuary・CelticMusic` (`https://www.youtube.com/watch?v=8E2viIRG_No`).
 - **Copyright Compliance:** Operate the channel seriously and respect copyright rules. Keep content organized into distinct product lines / playlists:
   1. **Covers & Original Vocal Songs** — Virtual character & signature voice.
   2. **Anime Song Remixes** — Cozy/jazz/lo-fi reinterpretations of anime music.

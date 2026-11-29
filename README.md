@@ -81,3 +81,4 @@ chmod 600 config/accounts.yaml
 - [Google Drive Layout & `rclone` Mount Guide](docs/storage_and_rclone.md)
 - [Content Strategy & Product Lines](docs/content_strategy.md)
 - [Virtual Singer Character Bible](docs/character_bible.md)
+- [ADR 0001: Browser Profile Isolation & Automation Handoff](docs/adr/0001-browser-profile-isolation-and-automation-handoff.md)
