@@ -38,9 +38,9 @@ def _build_parser() -> argparse.ArgumentParser:
 
     p_login = sub.add_parser(
         "browser-login",
-        help="Open persistent Chrome profile for one-time sign-in (flow, youtube, x)",
+        help="Open persistent Chrome profile for one-time sign-in (flow, channel, youtube, x, instagram)",
     )
-    p_login.add_argument("target", choices=["flow", "youtube", "x"])
+    p_login.add_argument("target", choices=["flow", "channel", "youtube", "x", "instagram"])
     p_login.add_argument("--ultra-id", default=None, help="Google Ultra account id (for flow)")
 
     p_gen = sub.add_parser(
@@ -112,6 +112,15 @@ def main(argv: list[str] | None = None) -> int:
             ultra = accounts.get_ultra_account(args.ultra_id)
             urls = open_flow_session(ultra.chromium_profile_dir)
             print(f"Opened Flow session ({ultra.id}) in {ultra.chromium_profile_dir}: {urls}")
+        elif args.target == "channel":
+            urls = ["https://studio.youtube.com/", "https://x.com/home", "https://www.instagram.com/"]
+            launch_chrome(
+                ChromeLaunchOptions(
+                    profile_dir=accounts.youtube.chromium_profile_dir,
+                    urls=urls,
+                )
+            )
+            print(f"Opened unified AmeIro channel session in {accounts.youtube.chromium_profile_dir}")
         elif args.target == "youtube":
             launch_chrome(
                 ChromeLaunchOptions(
@@ -128,6 +137,14 @@ def main(argv: list[str] | None = None) -> int:
                 )
             )
             print(f"Opened X in {accounts.x_twitter.chromium_profile_dir}")
+        elif args.target == "instagram":
+            launch_chrome(
+                ChromeLaunchOptions(
+                    profile_dir=accounts.instagram.chromium_profile_dir,
+                    urls=["https://www.instagram.com/"],
+                )
+            )
+            print(f"Opened Instagram in {accounts.instagram.chromium_profile_dir}")
         return 0
 
     job = JobManifest.from_yaml(args.job_file)

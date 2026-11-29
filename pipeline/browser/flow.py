@@ -13,6 +13,7 @@ from pipeline.browser.chrome import (
     playwright_persistent_kwargs,
 )
 from pipeline.config import JobManifest
+from pipeline.render.ffmpeg_utils import extract_last_frame
 
 FLOW_VIDEO_URL = "https://flow.google.com/"
 FLOW_MUSIC_URL = "https://www.flowmusic.app/"
@@ -135,45 +136,51 @@ def generate_job_assets(
             accept_downloads=True,
         )
         try:
-            # 1. Flow Music: generate instrumental track via Compose panel and download WAV
+            # 1. Flow Music: generate all configured instrumental tracks (resumable if file exists)
             p_music = ctx.pages[0] if ctx.pages else ctx.new_page()
-            p_music.goto(FLOW_MUSIC_URL, wait_until="domcontentloaded", timeout=30000)
-            p_music.wait_for_timeout(3000)
+            for track_idx, track_spec in enumerate(job.audio_tracks):
+                audio_dest = raw_dir / Path(track_spec.file).name
+                if audio_dest.exists():
+                    audio_files.append(audio_dest)
+                    continue
+                p_music.goto(FLOW_MUSIC_URL, wait_until="domcontentloaded", timeout=30000)
+                p_music.wait_for_timeout(3000)
 
-            compose_btn = p_music.locator('button[aria-label="Open compose panel"]').first
-            if compose_btn.count() > 0:
-                compose_btn.click()
-                p_music.wait_for_timeout(1500)
-            inst_btn = p_music.locator('button[aria-label="Toggle instrumental mode"]').first
-            if inst_btn.count() > 0:
-                inst_btn.click()
-                p_music.wait_for_timeout(400)
+                compose_btn = p_music.locator('button[aria-label="Open compose panel"]').first
+                if compose_btn.count() > 0:
+                    compose_btn.click()
+                    p_music.wait_for_timeout(1500)
+                inst_btn = p_music.locator('button[aria-label="Toggle instrumental mode"]').first
+                if inst_btn.count() > 0:
+                    inst_btn.click()
+                    p_music.wait_for_timeout(400)
 
-            textareas = p_music.locator("textarea:visible")
-            if textareas.count() > 0:
-                textareas.last.click()
-                textareas.last.fill(prompts["music"])
-                p_music.wait_for_timeout(400)
-                p_music.get_by_role("button", name="Generate", exact=True).first.click()
+                track_prompt = prompts["music"]
+                if len(job.audio_tracks) > 1:
+                    track_prompt = f"{track_prompt}, variation {track_idx + 1}: {track_spec.title}"
 
-            # Wait up to 90s for the song card's "..." options button to appear
-            more_btn = p_music.locator('button[aria-label*="More" i], button[aria-label*="option" i]').first
-            more_btn.wait_for(state="visible", timeout=90000)
-            p_music.wait_for_timeout(2000)
-            more_btn.click()
-            p_music.wait_for_timeout(600)
-            p_music.locator('[role="menuitem"]:has-text("Download")').first.hover()
-            p_music.wait_for_timeout(600)
-            fmt_item = p_music.locator(f'[role="menuitem"]:has-text("{audio_format}")').first
-            fmt_item.wait_for(state="visible", timeout=5000)
-            with p_music.expect_download(timeout=60000) as dl_info:
-                # Use JS click to bypass Radix UI portal pointer-event interception
-                fmt_item.evaluate("el => el.click()")
-            dl = dl_info.value
-            target_audio_name = Path(job.audio_tracks[0].file).name
-            audio_dest = raw_dir / target_audio_name
-            dl.save_as(str(audio_dest))
-            audio_files.append(audio_dest)
+                textareas = p_music.locator("textarea:visible")
+                if textareas.count() > 0:
+                    textareas.last.click()
+                    textareas.last.fill(track_prompt)
+                    p_music.wait_for_timeout(400)
+                    p_music.get_by_role("button", name="Generate", exact=True).first.click()
+
+                # Wait up to 90s for the song card's "..." options button to appear
+                more_btn = p_music.locator('button[aria-label*="More" i], button[aria-label*="option" i]').first
+                more_btn.wait_for(state="visible", timeout=90000)
+                p_music.wait_for_timeout(2000)
+                more_btn.click()
+                p_music.wait_for_timeout(600)
+                p_music.locator('[role="menuitem"]:has-text("Download")').first.hover()
+                p_music.wait_for_timeout(600)
+                fmt_item = p_music.locator(f'[role="menuitem"]:has-text("{audio_format}")').first
+                fmt_item.wait_for(state="visible", timeout=5000)
+                with p_music.expect_download(timeout=60000) as dl_info:
+                    # Use JS click to bypass Radix UI portal pointer-event interception
+                    fmt_item.evaluate("el => el.click()")
+                dl_info.value.save_as(str(audio_dest))
+                audio_files.append(audio_dest)
 
             # 2. Google Flow: create project -> 16:9 anime keyframe -> intro + loop videos
             p_flow = ctx.new_page()
@@ -233,7 +240,8 @@ def generate_job_assets(
             if job.intro_video:
                 _submit_video(prompts["intro"], attach_keyframe=True)
                 expected_dl_count += 1
-            _submit_video(prompts["loop"], attach_keyframe=False)
+            # Attach the same approved keyframe to loop.mp4 for seamless visual continuity (ADR 0001)
+            _submit_video(prompts["loop"], attach_keyframe=True)
             expected_dl_count += 1
 
             # Wait up to 180s for all Flow video cards to finish generating
@@ -260,6 +268,8 @@ def generate_job_assets(
                 intro_path = extract_or_move_download(
                     tmp_intro, raw_dir / Path(job.intro_video).name, VIDEO_EXTENSIONS
                 )
+                # Save final intro frame for optional frame-anchored loop regeneration
+                extract_last_frame(intro_path, raw_dir / "intro_last_frame.png")
         finally:
             ctx.close()
 

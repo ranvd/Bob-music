@@ -9,7 +9,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 from pipeline.accounts import AccountsConfig
-from pipeline.browser.chrome import ChromeLaunchOptions, build_chrome_command
+from pipeline.browser.chrome import (
+    ChromeLaunchOptions,
+    build_chrome_command,
+    playwright_persistent_kwargs,
+)
 from pipeline.browser.flow import (
     IMAGE_EXTENSIONS,
     extract_or_move_download,
@@ -31,6 +35,22 @@ class TestAccountsAndBrowser(unittest.TestCase):
         )
         self.assertGreaterEqual(len(accounts.google_ultra_accounts), 1)
         self.assertNotIn("REPLACE_WITH_PASSWORD", repr(accounts))
+        # ADR 0001 invariant: unified ameiro_channel profile across YouTube, X, Instagram
+        expected_channel = REPO_ROOT / "browser_profiles" / "ameiro_channel"
+        self.assertEqual(accounts.youtube.chromium_profile_dir, expected_channel)
+        self.assertEqual(accounts.x_twitter.chromium_profile_dir, expected_channel)
+        self.assertEqual(accounts.instagram.chromium_profile_dir, expected_channel)
+        self.assertNotEqual(accounts.google_ultra_accounts[0].chromium_profile_dir, expected_channel)
+
+    def test_accounts_defaults_to_ameiro_channel_when_omitted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "accounts.yaml"
+            p.write_text("youtube: {}\nx_twitter: {}\ninstagram: {}\n", encoding="utf-8")
+            accounts = AccountsConfig.from_yaml(p, repo_root=Path(tmp))
+            expected = Path(tmp) / "browser_profiles" / "ameiro_channel"
+            self.assertEqual(accounts.youtube.chromium_profile_dir, expected)
+            self.assertEqual(accounts.x_twitter.chromium_profile_dir, expected)
+            self.assertEqual(accounts.instagram.chromium_profile_dir, expected)
 
     def test_build_chrome_command_uses_persistent_profile(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -48,6 +68,10 @@ class TestAccountsAndBrowser(unittest.TestCase):
             self.assertIn("--password-store=basic", cmd)
             self.assertIn("--remote-debugging-port=9222", cmd)
             self.assertEqual(cmd[-1], "https://labs.google/fx/tools/flow")
+
+            pw_kwargs = playwright_persistent_kwargs(profile_dir, binary="python3")
+            self.assertIn("--password-store=basic", pw_kwargs["args"])
+            self.assertIn("--enable-automation", pw_kwargs["ignore_default_args"])
 
     def test_ingest_downloads_maps_video_audio_image(self) -> None:
         job = JobManifest.from_yaml(REPO_ROOT / "jobs" / "_template" / "job.yaml")

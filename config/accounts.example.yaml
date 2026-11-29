@@ -26,6 +26,8 @@ youtube:
   # Preferred for automated uploads (YouTube Data API v3)
   oauth_client_secrets_file: "config/client_secret_youtube.json"
   oauth_token_file: "config/youtube_token.json"
+  # Unified brand profile shared across YouTube, X, and Instagram (ADR 0001)
+  chromium_profile_dir: "browser_profiles/ameiro_channel"
 
 x_twitter:
   username: "@your_x_handle"
@@ -36,7 +38,7 @@ x_twitter:
   api_secret: ""
   access_token: ""
   access_token_secret: ""
-  chromium_profile_dir: "browser_profiles/social_x"
+  chromium_profile_dir: "browser_profiles/ameiro_channel"
 
 instagram:
   username: "your_ig_handle"
@@ -45,7 +47,7 @@ instagram:
   # Optional: Instagram Graph API (requires Creator/Business account)
   ig_business_account_id: ""
   facebook_page_access_token: ""
-  chromium_profile_dir: "browser_profiles/social_ig"
+  chromium_profile_dir: "browser_profiles/ameiro_channel"
 
 rclone:
   remote_name: "gdrive"

@@ -17,7 +17,7 @@ from pipeline.config import (
     resolve_config_path,
 )
 from pipeline.render import render_job
-from pipeline.render.ffmpeg_utils import probe_media
+from pipeline.render.ffmpeg_utils import extract_last_frame, probe_media
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -164,6 +164,15 @@ class TestRenderEndToEnd(unittest.TestCase):
             self.assertEqual((info.width, info.height), (1920, 1080))
             self.assertGreater(info.duration, 5.5)
             self.assertLess(info.duration, 6.5)
+
+    def test_extract_last_frame_for_intro_loop_continuity(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            intro = root / "intro.mp4"
+            _make_synthetic_video(intro, "navy", duration=1.0)
+            frame_out = extract_last_frame(intro, root / "last_frame.png")
+            self.assertTrue(frame_out.exists())
+            self.assertGreater(frame_out.stat().st_size, 100)
 
 
 if __name__ == "__main__":

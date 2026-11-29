@@ -302,3 +302,26 @@ def has_ffmpeg_filter(filter_name: str) -> bool:
         text=True,
     )
     return filter_name in res.stdout
+
+
+def extract_last_frame(video_path: Path, output_image: Path) -> Path:
+    """Extract the final frame of a video clip for seamless intro-to-loop continuity (ADR 0001)."""
+    if not video_path.exists():
+        raise FileNotFoundError(f"Video file not found: {video_path}")
+    output_image.parent.mkdir(parents=True, exist_ok=True)
+    run_ffmpeg(
+        [
+            "ffmpeg",
+            "-y",
+            "-sseof",
+            "-0.1",
+            "-i",
+            str(video_path),
+            "-update",
+            "1",
+            "-frames:v",
+            "1",
+            str(output_image),
+        ]
+    )
+    return output_image

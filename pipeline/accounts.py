@@ -8,6 +8,8 @@ from typing import Any
 
 import yaml
 
+UNIFIED_CHANNEL_PROFILE = "browser_profiles/ameiro_channel"
+
 
 @dataclass(frozen=True)
 class GoogleUltraAccount:
@@ -45,10 +47,21 @@ class XAccount:
 
 
 @dataclass(frozen=True)
+class InstagramAccount:
+    username: str
+    email: str
+    password: str = field(repr=False)
+    ig_business_account_id: str = ""
+    facebook_page_access_token: str = field(default="", repr=False)
+    chromium_profile_dir: Path = Path(UNIFIED_CHANNEL_PROFILE)
+
+
+@dataclass(frozen=True)
 class AccountsConfig:
     google_ultra_accounts: list[GoogleUltraAccount]
     youtube: YouTubeAccount
     x_twitter: XAccount
+    instagram: InstagramAccount
 
     @classmethod
     def from_yaml(cls, path: Path, repo_root: Path | None = None) -> AccountsConfig:
@@ -96,7 +109,7 @@ class AccountsConfig:
             ),
             chromium_profile_dir=_resolve(
                 str(yt.get("chromium_profile_dir", "")),
-                "browser_profiles/youtube",
+                UNIFIED_CHANNEL_PROFILE,
             ),
         )
 
@@ -111,7 +124,20 @@ class AccountsConfig:
             access_token_secret=str(x_raw.get("access_token_secret", "")),
             chromium_profile_dir=_resolve(
                 str(x_raw.get("chromium_profile_dir", "")),
-                "browser_profiles/social_x",
+                UNIFIED_CHANNEL_PROFILE,
+            ),
+        )
+
+        ig_raw = raw.get("instagram", {}) or {}
+        instagram = InstagramAccount(
+            username=str(ig_raw.get("username", "")),
+            email=str(ig_raw.get("email", "")),
+            password=str(ig_raw.get("password", "")),
+            ig_business_account_id=str(ig_raw.get("ig_business_account_id", "")),
+            facebook_page_access_token=str(ig_raw.get("facebook_page_access_token", "")),
+            chromium_profile_dir=_resolve(
+                str(ig_raw.get("chromium_profile_dir", "")),
+                UNIFIED_CHANNEL_PROFILE,
             ),
         )
 
@@ -119,6 +145,7 @@ class AccountsConfig:
             google_ultra_accounts=ultra_list,
             youtube=youtube,
             x_twitter=x_twitter,
+            instagram=instagram,
         )
 
     def get_ultra_account(self, account_id: str | None = None) -> GoogleUltraAccount:

@@ -209,6 +209,34 @@ def upload_via_browser(
                 not_kids.click()
                 page.wait_for_timeout(400)
 
+            # Optional custom thumbnail upload (skipped gracefully if channel awaits verification)
+            if payload.thumbnail_path and payload.thumbnail_path.exists():
+                thumb_input = page.locator('input#file-loader[type="file"][accept*="image"]').first
+                if thumb_input.count() > 0:
+                    try:
+                        thumb_input.set_input_files(str(payload.thumbnail_path))
+                        page.wait_for_timeout(1000)
+                    except Exception:
+                        pass
+
+            # Optional playlist assignment when a real playlist_id is configured
+            if payload.playlist_id:
+                pl_trigger = page.locator('ytcp-text-dropdown-trigger[label*="Playlists" i], ytcp-video-metadata-playlists ytcp-dropdown-trigger').first
+                if pl_trigger.count() > 0 and pl_trigger.is_visible():
+                    try:
+                        pl_trigger.click()
+                        page.wait_for_timeout(800)
+                        cb = page.locator(f'ytcp-checkbox-lit[id*="{payload.playlist_id}"], label:has-text("{payload.playlist_id}")').first
+                        if cb.count() > 0:
+                            cb.click()
+                            page.wait_for_timeout(400)
+                        done_pl = page.locator('ytcp-button.done-button, button:has-text("Done")').first
+                        if done_pl.count() > 0 and done_pl.is_visible():
+                            done_pl.click()
+                            page.wait_for_timeout(500)
+                    except Exception:
+                        pass
+
             video_link = page.locator('a[href*="youtu.be/"], a[href*="youtube.com/watch"]').first
             if video_link.count() > 0:
                 yt_url = (video_link.get_attribute("href") or "").strip()
