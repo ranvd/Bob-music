@@ -1,4 +1,4 @@
-"""Command-line entrypoint for browser sessions, rendering, publishing, and archiving."""
+"""Command-line entrypoint for browser sessions, generation, rendering, publishing, and archiving."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 
 from pipeline.accounts import AccountsConfig
 from pipeline.browser.chrome import ChromeLaunchOptions, launch_chrome
-from pipeline.browser.flow import ingest_downloads, open_flow_session
+from pipeline.browser.flow import generate_job_assets, ingest_downloads, open_flow_session
 from pipeline.config import (
     JobManifest,
     StorageConfig,
@@ -23,7 +23,7 @@ from pipeline.storage.gdrive import StorageManager
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="bob-pipeline",
-        description="Browser session, rendering, publishing, and archival CLI for AmeIro / Bob.",
+        description="End-to-end generation, rendering, publishing, and archival CLI for AmeIro / Bob.",
     )
     parser.add_argument(
         "--config-dir",
@@ -43,9 +43,17 @@ def _build_parser() -> argparse.ArgumentParser:
     p_login.add_argument("target", choices=["flow", "youtube", "x"])
     p_login.add_argument("--ultra-id", default=None, help="Google Ultra account id (for flow)")
 
+    p_gen = sub.add_parser(
+        "generate",
+        help="Auto-generate Flow Music audio and Google Flow keyframe/intro/loop via Playwright",
+    )
+    p_gen.add_argument("job_file", type=Path)
+    p_gen.add_argument("--ultra-id", default=None, help="Google Ultra account id (default: first)")
+    p_gen.add_argument("--headless", action="store_true", help="Run browser headless")
+
     p_ingest = sub.add_parser(
         "browser-ingest",
-        help="Ingest downloaded Flow/Flow Music files into a job's local raw/ folder",
+        help="Ingest manually downloaded Flow/Flow Music files into a job's local raw/ folder",
     )
     p_ingest.add_argument("job_file", type=Path)
     p_ingest.add_argument(
@@ -62,7 +70,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_pub.add_argument("job_file", type=Path)
     p_pub.add_argument(
         "--mode",
-        choices=["dry-run", "browser", "api"],
+        choices=["dry-run", "browser", "playwright", "api"],
         default="dry-run",
         help="Publishing mode (default: dry-run)",
     )
@@ -70,8 +78,24 @@ def _build_parser() -> argparse.ArgumentParser:
         "--privacy",
         choices=["private", "unlisted", "public"],
         default="unlisted",
-        help="YouTube privacy status when uploading via API (default: unlisted)",
+        help="YouTube privacy status (default: unlisted)",
     )
+    p_pub.add_argument("--headless", action="store_true", help="Run Playwright headless")
+
+    p_all = sub.add_parser(
+        "run-all",
+        help="End-to-end pipeline: generate -> render -> publish (and optional --archive)",
+    )
+    p_all.add_argument("job_file", type=Path)
+    p_all.add_argument("--ultra-id", default=None)
+    p_all.add_argument(
+        "--publish-mode",
+        choices=["dry-run", "browser", "playwright", "api"],
+        default="playwright",
+    )
+    p_all.add_argument("--privacy", choices=["private", "unlisted", "public"], default="public")
+    p_all.add_argument("--archive", action="store_true", help="Archive to Google Drive via rclone after publish")
+    p_all.add_argument("--headless", action="store_true")
 
     p_arc = sub.add_parser("archive", help="Archive rendered job to Google Drive via rclone")
     p_arc.add_argument("job_file", type=Path)
@@ -120,6 +144,15 @@ def main(argv: list[str] | None = None) -> int:
 
     storage = StorageManager(storage_cfg)
 
+    if args.command == "generate":
+        accounts = AccountsConfig.from_yaml(resolve_config_path(args.config_dir, "accounts"))
+        ultra = accounts.get_ultra_account(args.ultra_id)
+        dirs = storage.prepare_job_workspace(job.job_id)
+        gen = generate_job_assets(job, ultra.chromium_profile_dir, dirs["raw"], headless=args.headless)
+        print(f"Generated audio: {[p.name for p in gen.audio_files]}")
+        print(f"Generated visuals: thumb={gen.thumbnail}, intro={gen.intro_video}, loop={gen.loop_video}")
+        return 0
+
     if args.command == "browser-ingest":
         dirs = storage.prepare_job_workspace(job.job_id)
         summary = ingest_downloads(args.downloads_dir, job, dirs["raw"])
@@ -159,14 +192,46 @@ def main(argv: list[str] | None = None) -> int:
             channel_config_path=channel_path,
             mode=args.mode,
             privacy_status=args.privacy,
+            headless=args.headless,
         )
         print(f"Publish mode: {summary.mode}")
         print(f"YouTube title: {summary.youtube_payload.title}")
-        print(f"YouTube video: {summary.youtube_payload.video_path}")
         if summary.youtube_url:
             print(f"YouTube URL:   {summary.youtube_url}")
+        if summary.x_post_url:
+            print(f"X profile:     {summary.x_post_url}")
         print("X post text:")
         print(summary.x_payload.text)
+        return 0
+
+    if args.command == "run-all":
+        accounts = AccountsConfig.from_yaml(resolve_config_path(args.config_dir, "accounts"))
+        channel_path = resolve_config_path(args.config_dir, "channel")
+        ultra = accounts.get_ultra_account(args.ultra_id)
+        dirs = storage.prepare_job_workspace(job.job_id)
+
+        generate_job_assets(job, ultra.chromium_profile_dir, dirs["raw"], headless=args.headless)
+        render_result = render_job(
+            job=job,
+            profiles_cfg=profiles_cfg,
+            raw_dir=dirs["raw"],
+            tmp_dir=dirs["tmp"],
+            output_dir=dirs["output"],
+        )
+        summary = publish_job(
+            job=job,
+            accounts=accounts,
+            output_dir=dirs["output"],
+            channel_config_path=channel_path,
+            mode=args.publish_mode,
+            privacy_status=args.privacy,
+            headless=args.headless,
+        )
+        print(f"Rendered: {render_result.primary_video} ({render_result.duration_seconds:.1f}s)")
+        print(f"Published: youtube={summary.youtube_url} x={summary.x_post_url}")
+        if args.archive:
+            uri = storage.archive_job(job_id=job.job_id, manifest_path=args.job_file)
+            print(f"Archived to: {uri}")
         return 0
 
     if args.command == "archive":

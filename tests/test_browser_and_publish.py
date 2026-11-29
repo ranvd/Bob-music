@@ -4,11 +4,18 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from pipeline.accounts import AccountsConfig
 from pipeline.browser.chrome import ChromeLaunchOptions, build_chrome_command
-from pipeline.browser.flow import ingest_downloads
+from pipeline.browser.flow import (
+    IMAGE_EXTENSIONS,
+    extract_or_move_download,
+    ingest_downloads,
+    resolve_generation_prompts,
+)
 from pipeline.config import JobManifest
 from pipeline.publish import publish_job
 from pipeline.publish.x_poster import X_MAX_CHARS, build_x_post
@@ -110,7 +117,52 @@ class TestPublishYouTubeAndX(unittest.TestCase):
             )
             self.assertEqual(summary.mode, "dry-run")
             self.assertIsNone(summary.youtube_url)
+            self.assertIsNone(summary.x_post_url)
             self.assertIn("DRY_RUN", summary.x_payload.text)
+
+    def test_extract_zip_download_and_prompt_resolution(self) -> None:
+        job = JobManifest.from_yaml(REPO_ROOT / "jobs" / "_template" / "job.yaml")
+        prompts = resolve_generation_prompts(job)
+        self.assertIn("jazz", prompts["music"].lower())
+        self.assertIn("anime", prompts["image"].lower())
+
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = Path(tmp) / "flow.zip"
+            with zipfile.ZipFile(zpath, "w") as zf:
+                zf.writestr("frame_01.jpg", b"FAKEJPEG")
+            dest = extract_or_move_download(zpath, Path(tmp) / "thumbnail.png", IMAGE_EXTENSIONS)
+            self.assertEqual(dest.read_bytes(), b"FAKEJPEG")
+            self.assertFalse(zpath.exists())
+
+    def test_publish_job_playwright_orchestration_passes_short_and_yt_url(self) -> None:
+        job = JobManifest.from_yaml(REPO_ROOT / "jobs" / "_template" / "job.yaml")
+        accounts = AccountsConfig.from_yaml(
+            REPO_ROOT / "config" / "accounts.example.yaml", repo_root=REPO_ROOT
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "output"
+            out_dir.mkdir()
+            short_mp4 = out_dir / f"{job.job_id}_short.mp4"
+            short_mp4.write_bytes(b"SHORT")
+
+            with (
+                patch("pipeline.publish.upload_via_browser", return_value="https://youtu.be/TEST123") as mock_yt,
+                patch("pipeline.publish.post_via_browser", return_value="https://x.com/AmeIroMusic") as mock_x,
+            ):
+                summary = publish_job(
+                    job=job,
+                    accounts=accounts,
+                    output_dir=out_dir,
+                    channel_config_path=REPO_ROOT / "config" / "channel.example.yaml",
+                    mode="playwright",
+                    privacy_status="public",
+                )
+                self.assertEqual(summary.youtube_url, "https://youtu.be/TEST123")
+                self.assertEqual(summary.x_post_url, "https://x.com/AmeIroMusic")
+                self.assertEqual(summary.x_payload.media_path, short_mp4)
+                self.assertIn("https://youtu.be/TEST123", summary.x_payload.text)
+                mock_yt.assert_called_once()
+                mock_x.assert_called_once()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""YouTube publisher: YouTube Data API v3 uploader with browser Studio fallback."""
+"""YouTube publisher: YouTube Data API v3 and Playwright YouTube Studio automation."""
 
 from __future__ import annotations
 
@@ -7,11 +7,24 @@ from pathlib import Path
 from typing import Any
 
 from pipeline.accounts import YouTubeAccount
-from pipeline.browser.chrome import ChromeLaunchOptions, launch_chrome
+from pipeline.browser.chrome import (
+    ChromeLaunchOptions,
+    launch_chrome,
+    playwright_persistent_kwargs,
+)
 from pipeline.config import JobManifest
 
-YOUTUBE_SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube"]
+YOUTUBE_SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube",
+]
 YOUTUBE_STUDIO_UPLOAD_URL = "https://studio.youtube.com/"
+
+VISIBILITY_RADIO_MAP = {
+    "public": "PUBLIC",
+    "unlisted": "UNLISTED",
+    "private": "PRIVATE",
+}
 
 
 @dataclass(frozen=True)
@@ -69,7 +82,7 @@ def upload_via_api(account: YouTubeAccount, payload: YouTubePublishPayload) -> s
     if not account.oauth_client_secrets_file.exists():
         raise FileNotFoundError(
             f"YouTube OAuth client secrets not found: {account.oauth_client_secrets_file}. "
-            "Download OAuth Desktop credentials from Google Cloud Console or use browser Studio mode."
+            "Download OAuth Desktop credentials from Google Cloud Console or use playwright mode."
         )
     try:
         from google.auth.transport.requests import Request
@@ -132,6 +145,105 @@ def upload_via_api(account: YouTubeAccount, payload: YouTubePublishPayload) -> s
         ).execute()
 
     return f"https://www.youtube.com/watch?v={video_id}"
+
+
+def upload_via_browser(
+    account: YouTubeAccount,
+    payload: YouTubePublishPayload,
+    headless: bool = False,
+    upload_timeout_seconds: int = 300,
+) -> str:
+    """Upload and publish a video via Playwright on YouTube Studio, waiting for 100% upload."""
+    if not payload.video_path.exists():
+        raise FileNotFoundError(f"Video file not found for upload: {payload.video_path}")
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError as exc:
+        raise RuntimeError(
+            "Playwright is required for browser publishing. Install with: pip install playwright"
+        ) from exc
+
+    radio_name = VISIBILITY_RADIO_MAP.get(payload.privacy_status.lower(), "UNLISTED")
+    yt_url = ""
+
+    with sync_playwright() as p:
+        ctx = p.chromium.launch_persistent_context(
+            **playwright_persistent_kwargs(account.chromium_profile_dir, headless=headless),
+            viewport={"width": 1366, "height": 860},
+        )
+        try:
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            page.goto(YOUTUBE_STUDIO_UPLOAD_URL, wait_until="domcontentloaded", timeout=30000)
+            page.wait_for_timeout(4500)
+
+            create_btn = page.locator('#create-icon, ytcp-button#create-icon, button[aria-label*="Create" i]').first
+            create_btn.click()
+            page.wait_for_timeout(900)
+            page.get_by_text("Upload videos", exact=False).first.click()
+            page.wait_for_timeout(1500)
+
+            page.locator('input[type="file"]').first.set_input_files(str(payload.video_path))
+            page.wait_for_timeout(6000)
+
+            # Wait for 100% upload before publishing so closing the tab never aborts the transfer
+            for _ in range(max(1, upload_timeout_seconds // 5)):
+                if "Uploading " not in page.locator("body").inner_text():
+                    break
+                page.wait_for_timeout(5000)
+
+            textboxes = page.locator('#textbox[contenteditable="true"]')
+            if textboxes.count() >= 1:
+                textboxes.nth(0).click()
+                page.keyboard.press("Control+A")
+                page.keyboard.insert_text(payload.title)
+                page.wait_for_timeout(400)
+            if textboxes.count() >= 2:
+                textboxes.nth(1).click()
+                page.keyboard.press("Control+A")
+                page.keyboard.insert_text(payload.description)
+                page.wait_for_timeout(400)
+
+            not_kids = page.locator('tp-yt-paper-radio-button[name="VIDEO_MADE_FOR_KIDS_NOT_MFK"]').first
+            if not_kids.count() > 0:
+                not_kids.scroll_into_view_if_needed()
+                not_kids.click()
+                page.wait_for_timeout(400)
+
+            video_link = page.locator('a[href*="youtu.be/"], a[href*="youtube.com/watch"]').first
+            if video_link.count() > 0:
+                yt_url = (video_link.get_attribute("href") or "").strip()
+
+            # Extract video ID and finish visibility via edit page if Next button is hidden
+            next_btn = page.locator('ytcp-button#next-button:visible, button:visible:has-text("Next")').first
+            if next_btn.count() > 0:
+                for _ in range(3):
+                    if next_btn.count() > 0 and next_btn.is_visible():
+                        next_btn.click()
+                        page.wait_for_timeout(1200)
+                pub_radio = page.locator(f'tp-yt-paper-radio-button[name="{radio_name}"]').first
+                if pub_radio.count() > 0:
+                    pub_radio.click()
+                    page.wait_for_timeout(600)
+                page.locator('ytcp-button#done-button:visible, button:visible:has-text("Publish"), button:visible:has-text("Save")').first.click()
+                page.wait_for_timeout(5000)
+            elif yt_url:
+                video_id = yt_url.rstrip("/").split("/")[-1].split("v=")[-1]
+                page.goto(f"https://studio.youtube.com/video/{video_id}/edit", wait_until="domcontentloaded", timeout=30000)
+                page.wait_for_timeout(4000)
+                page.locator('ytcp-video-metadata-visibility, #visibility-container').first.click()
+                page.wait_for_timeout(1000)
+                page.locator(f'tp-yt-paper-radio-button[name="{radio_name}"]').first.click()
+                page.wait_for_timeout(500)
+                page.locator('#save-button, #done-button, button:has-text("Done")').first.click()
+                page.wait_for_timeout(800)
+                page.locator('#save').first.click()
+                page.wait_for_timeout(4000)
+        finally:
+            ctx.close()
+
+    if not yt_url:
+        raise RuntimeError("YouTube Studio upload finished without capturing a video URL")
+    return yt_url
 
 
 def open_youtube_studio(account: YouTubeAccount) -> str:
